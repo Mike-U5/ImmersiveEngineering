@@ -6,6 +6,7 @@ import blusunrize.immersiveengineering.api.shader.IShaderEquipableItem;
 import blusunrize.immersiveengineering.api.tool.ChemthrowerHandler;
 import blusunrize.immersiveengineering.api.tool.ITool;
 import blusunrize.immersiveengineering.common.Config;
+import blusunrize.immersiveengineering.common.IEContent;
 import blusunrize.immersiveengineering.common.entities.EntityChemthrowerShot;
 import blusunrize.immersiveengineering.common.gui.IESlot;
 import blusunrize.immersiveengineering.common.util.ItemNBTHelper;
@@ -151,7 +152,7 @@ public class ItemChemthrower extends ItemUpgradeableTool implements IShaderEquip
 	@Override
 	public int getCapacity(ItemStack container)
 	{
-		return 2000+getUpgrades(container).getInteger("capacity");
+		return 2500+getUpgrades(container).getInteger("capacity");
 	}
 	@Override
 	public int fill(ItemStack container, FluidStack resource, boolean doFill)
@@ -222,9 +223,9 @@ public class ItemChemthrower extends ItemUpgradeableTool implements IShaderEquip
 	{
 		return new Slot[]
 				{
-				new IESlot.Upgrades(container, invItem,0, 80,32, "CHEMTHROWER", stack, true),
-				new IESlot.Upgrades(container, invItem,1,100,32, "CHEMTHROWER", stack, true),
-				new IESlot.Upgrades(container, invItem,2,120,32, "CHEMTHROWER", stack, true),
+				new UpgradeSlot(container, invItem,0, 80,32, stack),
+				new UpgradeSlot(container, invItem,1,100,32, stack),
+				new UpgradeSlot(container, invItem,2,120,32, stack),
 				new IESlot.Shader(container, invItem,3,150,32, stack)
 				};
 	}
@@ -251,4 +252,17 @@ public class ItemChemthrower extends ItemUpgradeableTool implements IShaderEquip
 		}
 	}
 
+	private static class UpgradeSlot extends IESlot.Upgrades
+	{
+		UpgradeSlot(Container container, IInventory inv, int id, int x, int y, ItemStack chemthrower)
+		{
+			super(container, inv, id, x, y, "CHEMTHROWER", chemthrower, true);
+		}
+		@Override
+		protected int getMaxInstalled(ItemStack upgrade)
+		{
+			//Two Large Tanks can be installed, all other upgrades only once
+			return upgrade.getItem()==IEContent.itemToolUpgrades&&upgrade.getItemDamage()==3?2:1;
+		}
+	}
 }

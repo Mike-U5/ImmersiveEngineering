@@ -142,10 +142,19 @@ public abstract class IESlot extends Slot
 		public boolean isItemValid(ItemStack itemStack)
 		{
 			if(preventDoubles)
+			{
+				int installed = 0;
 				for(Slot slot : (List<Slot>)container.inventorySlots)
 					if(slot instanceof IESlot.Upgrades && ((IESlot.Upgrades)slot).preventDoubles && OreDictionary.itemMatches(slot.getStack(), itemStack, true))
-						return false;
+						if(++installed >= getMaxInstalled(itemStack))
+							return false;
+			}
 			return itemStack!=null && itemStack.getItem() instanceof IUpgrade && ((IUpgrade)itemStack.getItem()).getUpgradeTypes(itemStack).contains(type) && ((IUpgrade)itemStack.getItem()).canApplyUpgrades(upgradeableTool, itemStack);
+		}
+		/** How many of the given upgrade the tool accepts, if preventDoubles is set */
+		protected int getMaxInstalled(ItemStack upgrade)
+		{
+			return 1;
 		}
 		@Override
 		public int getSlotStackLimit()

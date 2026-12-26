@@ -82,7 +82,7 @@ public class ItemToolUpgrade extends ItemIEBase implements IUpgrade {
 			break;
 		case 3:
 			mod = (Integer)modifications.get("capacity");
-			modifications.put("capacity", (mod==null?0:mod)+2000);
+			modifications.put("capacity", (mod==null?0:mod)+(target.getItem() instanceof ItemChemthrower?1500:2000));
 			break;
 
 		case 4:

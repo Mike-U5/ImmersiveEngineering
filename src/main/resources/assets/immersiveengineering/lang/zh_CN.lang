@@ -874,7 +874,7 @@ ie.manual.entry.bulletsBotania1=<br>§l狼群弹§r集束子弹,发射时不会�
 ie.manual.entry.chemthrower.name=化学喷射器
 ie.manual.entry.chemthrower.subtext=
 ie.manual.entry.chemthrower0=化学喷射器是一种能够将内部储液罐中液体喷射出去的装置.该装置能够装在任何液体或气体,并且,右键就会将其喷洒出去.<br>它还有点燃液体的功能,当然必须是可燃液体.潜行右键来使用点火装置.
-ie.manual.entry.chemthrower1=同其它工具一样,化学喷射器可以在<link;workbench;§o§n工程师装配台§r>中进行改装.这些升级将会影响储罐的大小,喷射的范围以及喷射速度.<br><br>大型燃料缸能够增加化学喷射器的储量至2000mb. 
+ie.manual.entry.chemthrower1=同其它工具一样,化学喷射器可以在<link;workbench;§o§n工程师装配台§r>中进行改装.这些升级将会影响储罐的大小,喷射的范围以及喷射速度.<br><br>每个大型燃料缸能够使化学喷射器的储量增加1500mb,最多可安装两个. 
 ie.manual.entry.chemthrower2=聚焦喷嘴会降低喷射速度但会略微增加喷射范围,让你能够更精准的击中远处目标.
 
 ie.manual.entry.skyhook.name=工程师天钩
