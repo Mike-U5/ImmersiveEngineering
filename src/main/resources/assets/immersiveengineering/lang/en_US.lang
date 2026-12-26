@@ -447,6 +447,7 @@ desc.ImmersiveEngineering.flavour.toolupgrade.railgunCapacitors=Reduces charge t
 gui.ImmersiveEngineering.empty=Empty
 gui.ImmersiveEngineering.belljar.water=Watered: %s
 gui.ImmersiveEngineering.belljar.fertilizer=Fertilized: %s
+gui.ImmersiveEngineering.nei.showAll=Show all recipes
 gui.ImmersiveEngineering.mixer.outputSingle=Output only bottom fluid
 gui.ImmersiveEngineering.mixer.outputAll=Output all fluids
 

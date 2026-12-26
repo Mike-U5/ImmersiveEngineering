@@ -6,16 +6,23 @@ import blusunrize.immersiveengineering.client.gui.GuiAssembler;
 import blusunrize.immersiveengineering.common.IEContent;
 import codechicken.nei.api.API;
 import codechicken.nei.api.IConfigureNEI;
+import codechicken.nei.guihook.GuiContainerManager;
 import codechicken.nei.recipe.ICraftingHandler;
 import codechicken.nei.recipe.IUsageHandler;
+import codechicken.nei.recipe.TemplateRecipeHandler;
 import net.minecraft.item.ItemStack;
 import net.minecraftforge.oredict.OreDictionary;
 
 public class NEIConfig implements IConfigureNEI
 {
+	private final NEIRecipeTitleHandler recipeTitleHandler = new NEIRecipeTitleHandler();
+
 	@Override
 	public void loadConfig()
 	{
+		GuiContainerManager.addInputHandler(recipeTitleHandler);
+		GuiContainerManager.addTooltipHandler(recipeTitleHandler);
+
 		//registerDualHandler(new NEIHammerCrushingHandler());
 		registerDualHandler(new NEIShaderBagHandler());
 
@@ -52,8 +59,9 @@ public class NEIConfig implements IConfigureNEI
 		API.registerGuiOverlayHandler(GuiAssembler.class, new AssemblerNEIHelper.OverlayHandler(), "crafting");
 	}
 	
-	void registerDualHandler(Object handler)
+	void registerDualHandler(TemplateRecipeHandler handler)
 	{
+		recipeTitleHandler.addHandler(handler);
 		API.registerRecipeHandler((ICraftingHandler) handler);
 		API.registerUsageHandler((IUsageHandler) handler);
 	}
