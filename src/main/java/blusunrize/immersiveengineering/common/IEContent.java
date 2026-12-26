@@ -605,7 +605,7 @@ public class IEContent {
 		DieselHandler.addFermenterRecipe(Items.apple, 80, new FluidStack(fluidEthanol, 80), null);
 		DieselHandler.addFermenterRecipe("cropPotato", 80, new FluidStack(fluidEthanol, 80), null);
 
-		BelljarHandler.cropHandler.register(new ItemStack(itemSeeds), new ItemStack[] { new ItemStack(itemMaterial, 4, 3), new ItemStack(itemSeeds, 2) }, new ItemStack(Blocks.dirt), blockCrop, 4);
+		BelljarHandler.cropHandler.register(new ItemStack(itemSeeds), new ItemStack[] { new ItemStack(itemMaterial, 4, 3) }, new ItemStack(Blocks.dirt), blockCrop, 4);
 
 		DieselHandler.addRefineryRecipe(new FluidStack(fluidPlantoil, 8), new FluidStack(fluidEthanol, 8), new FluidStack(fluidBiodiesel, 16));
 

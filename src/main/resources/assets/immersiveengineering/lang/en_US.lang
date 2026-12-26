@@ -445,6 +445,8 @@ desc.ImmersiveEngineering.flavour.toolupgrade.railgunScope=Allows Railgun to zoo
 desc.ImmersiveEngineering.flavour.toolupgrade.railgunCapacitors=Reduces charge time and increases energy storage of the Railgun
 
 gui.ImmersiveEngineering.empty=Empty
+gui.ImmersiveEngineering.belljar.water=Watered: %s
+gui.ImmersiveEngineering.belljar.fertilizer=Fertilized: %s
 gui.ImmersiveEngineering.mixer.outputSingle=Output only bottom fluid
 gui.ImmersiveEngineering.mixer.outputAll=Output all fluids
 
@@ -794,8 +796,8 @@ ie.manual.entry.mixer2=Energy is input through the top of the power supply and f
 
 ie.manual.entry.belljar.name=Garden Cloche
 ie.manual.entry.belljar.subtext=
-ie.manual.entry.belljar0=The Garden Cloche grows plants in an enclosed space, without the need for sunlight or water. It needs a seed and a fitting block of soil, as well as Flux, which has to be supplied from the top. If the power runs out, the plant will wither and has to regrow.
-ie.manual.entry.belljar1=Most crops, including <link;hemp;§o§nIndustrial §o§nHemp§r>, grow on dirt. Sugar cane and cacti need sand, nether wart needs soul sand and mushrooms need mycelium.<br>Seed and soil are never used up. Products are output into an inventory at the back of the cloche. Use an Engineer's Hammer to rotate it.
+ie.manual.entry.belljar0=The Garden Cloche grows plants in an enclosed space, without the need for sunlight. It needs a seed and a fitting block of soil, as well as Flux, which has to be supplied from the top, and water. If either of them runs out, the plant will wither and has to regrow.
+ie.manual.entry.belljar1=Most crops, including <link;hemp;§o§nIndustrial §o§nHemp§r>, grow on dirt. Sugar cane and cacti need sand, nether wart needs soul sand and mushrooms need mycelium.<br>Seed and soil are never used up. Water can be piped into the bottom, front or back of the lower half, or poured in from a bucket. Bone meal can be inserted from the same sides and makes the plant grow much faster for a short time. Products are output into an inventory at the back of the cloche. Use an Engineer's Hammer to rotate it.
 ie.manual.entry.chargingStation.name=Charging Station
 ie.manual.entry.chargingStation.subtext=
 ie.manual.entry.chargingStation0=The Charging Station is a device that allows you to charge tools and other items. Energy can be input through the bottom or the back and items can be placed in manually or inserted automatically.<config;b;ic2Manual; The Charging Station will work for EU-powered items as well.;>

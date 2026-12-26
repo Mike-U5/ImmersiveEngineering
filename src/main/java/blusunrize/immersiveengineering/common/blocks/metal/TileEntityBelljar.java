@@ -18,20 +18,34 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.AxisAlignedBB;
 import net.minecraftforge.common.util.ForgeDirection;
+import net.minecraftforge.fluids.Fluid;
+import net.minecraftforge.fluids.FluidRegistry;
+import net.minecraftforge.fluids.FluidStack;
+import net.minecraftforge.fluids.FluidTank;
+import net.minecraftforge.fluids.FluidTankInfo;
+import net.minecraftforge.fluids.IFluidHandler;
 import net.minecraftforge.oredict.OreDictionary;
 
-public class TileEntityBelljar extends TileEntityIEBase implements IEnergyReceiver, ISidedInventory
+public class TileEntityBelljar extends TileEntityIEBase implements IEnergyReceiver, ISidedInventory, IFluidHandler
 {
 	public static final int SLOT_SOIL = 0;
 	public static final int SLOT_SEED = 1;
 	private static final int[] OUTPUT_SLOTS = {2,3,4,5};
+	public static final int SLOT_FERTILIZER = 6;
+	private static final int[] BACK_SLOTS = {2,3,4,5,SLOT_FERTILIZER};
+	private static final int[] FERTILIZER_SLOTS = {SLOT_FERTILIZER};
 	/** Growth is only synced in steps, to not send a packet every tick */
 	private static final int GROWTH_SYNC_STEPS = 32;
 
 	public int facing = 2;
 	public boolean dummy = false;
-	private ItemStack[] inventory = new ItemStack[6];
+	private ItemStack[] inventory = new ItemStack[7];
 	public EnergyStorage energyStorage = new EnergyStorage(16000, Math.max(256, Config.getInt("belljar_consumption")));
+	public FluidTank tank = new FluidTank(4000);
+	/** Remaining ticks of growth before water is taken from the tank again */
+	public int waterTime = 0;
+	/** Remaining ticks of growth that are sped up by fertilizer */
+	public int fertilizerTime = 0;
 	public float growth = 0;
 
 	private IPlantHandler curPlantHandler;
@@ -78,16 +92,65 @@ public class TileEntityBelljar extends TileEntityIEBase implements IEnergyReceiv
 		ItemStack soil = inventory[SLOT_SOIL];
 		IPlantHandler handler = getCurrentPlantHandler();
 		int consumption = Config.getInt("belljar_consumption");
-		if(handler==null || !handler.isCorrectSoil(seed, soil) || energyStorage.extractEnergy(consumption, true)!=consumption)
+		if(handler==null || !handler.isCorrectSoil(seed, soil) || energyStorage.extractEnergy(consumption, true)!=consumption || !hasWater())
 		{
 			growth = 0;
 			return;
 		}
 		energyStorage.extractEnergy(consumption, false);
 		if(growth<1)
-			growth = Math.min(1, growth+handler.getGrowthStep(seed, soil, growth, this));
+		{
+			float step = handler.getGrowthStep(seed, soil, growth, this)*IPlantHandler.DEFAULT_GROWTH_TIME/Math.max(1, Config.getInt("belljar_growthTime"));
+			if(useFertilizer())
+				step *= Config.getDouble("belljar_fertilizerModifier");
+			growth = Math.min(1, growth+step);
+		}
 		else if(storeOutputs(handler.getOutput(seed, soil, this)))
 			growth = handler.resetGrowth(seed, soil, growth, this);
+		else
+			return;
+		//No water is used while the output is blocked
+		waterTime--;
+		this.markDirty();
+	}
+
+	/**
+	 * Waters the plant from the tank if the previous water has been used up
+	 * @return false if there is no water left
+	 */
+	private boolean hasWater()
+	{
+		if(waterTime>0)
+			return true;
+		int amount = Math.min(tank.getCapacity(), Config.getInt("belljar_fluid"));
+		if(tank.getFluidAmount()<amount)
+			return false;
+		tank.drain(amount, true);
+		waterTime = getMaxWaterTime();
+		return true;
+	}
+	/**
+	 * Uses up one tick of fertilizer, taking a new item when the previous one is used up
+	 */
+	private boolean useFertilizer()
+	{
+		if(fertilizerTime<=0)
+		{
+			if(!BelljarHandler.isFertilizer(inventory[SLOT_FERTILIZER]))
+				return false;
+			decrStackSize(SLOT_FERTILIZER, 1);
+			fertilizerTime = getMaxFertilizerTime();
+		}
+		fertilizerTime--;
+		return true;
+	}
+	public static int getMaxFertilizerTime()
+	{
+		return Math.max(1, Config.getInt("belljar_fertilizerTime"));
+	}
+	public static int getMaxWaterTime()
+	{
+		return Math.max(1, Config.getInt("belljar_waterTime"));
 	}
 
 	/**
@@ -181,8 +244,13 @@ public class TileEntityBelljar extends TileEntityIEBase implements IEnergyReceiv
 	{
 		facing = nbt.getInteger("facing");
 		dummy = nbt.getBoolean("dummy");
-		inventory = Utils.readInventory(nbt.getTagList("inventory",10), 6);
+		inventory = Utils.readInventory(nbt.getTagList("inventory",10), 7);
 		energyStorage.readFromNBT(nbt);
+		//An empty tank would not overwrite the previous fluid
+		tank.setFluid(null);
+		tank.readFromNBT(nbt.getCompoundTag("tank"));
+		waterTime = nbt.getInteger("waterTime");
+		fertilizerTime = nbt.getInteger("fertilizerTime");
 		growth = nbt.getFloat("growth");
 		if(descPacket)
 		{
@@ -199,6 +267,9 @@ public class TileEntityBelljar extends TileEntityIEBase implements IEnergyReceiv
 		nbt.setBoolean("dummy", dummy);
 		nbt.setTag("inventory", Utils.writeInventory(inventory));
 		energyStorage.writeToNBT(nbt);
+		nbt.setTag("tank", tank.writeToNBT(new NBTTagCompound()));
+		nbt.setInteger("waterTime", waterTime);
+		nbt.setInteger("fertilizerTime", fertilizerTime);
 		nbt.setFloat("growth", growth);
 	}
 
@@ -254,6 +325,48 @@ public class TileEntityBelljar extends TileEntityIEBase implements IEnergyReceiv
 	public int getMaxEnergyStored(ForgeDirection from)
 	{
 		return energyStorage.getMaxEnergyStored();
+	}
+
+	//Water and fertilizer are accepted by the lower half, except from the left and right
+	private boolean isInput(ForgeDirection from)
+	{
+		return !dummy && (from==ForgeDirection.UNKNOWN || from==ForgeDirection.DOWN || from.ordinal()==facing || from.ordinal()==ForgeDirection.OPPOSITES[facing]);
+	}
+	@Override
+	public int fill(ForgeDirection from, FluidStack resource, boolean doFill)
+	{
+		if(resource==null || !canFill(from, resource.getFluid()))
+			return 0;
+		//Only the amount matters, so tags like the pressure of pipes are dropped
+		int filled = tank.fill(new FluidStack(FluidRegistry.WATER, resource.amount), doFill);
+		if(filled>0 && doFill)
+			this.markDirty();
+		return filled;
+	}
+	@Override
+	public FluidStack drain(ForgeDirection from, FluidStack resource, boolean doDrain)
+	{
+		return null;
+	}
+	@Override
+	public FluidStack drain(ForgeDirection from, int maxDrain, boolean doDrain)
+	{
+		return null;
+	}
+	@Override
+	public boolean canFill(ForgeDirection from, Fluid fluid)
+	{
+		return isInput(from) && fluid==FluidRegistry.WATER;
+	}
+	@Override
+	public boolean canDrain(ForgeDirection from, Fluid fluid)
+	{
+		return false;
+	}
+	@Override
+	public FluidTankInfo[] getTankInfo(ForgeDirection from)
+	{
+		return isInput(from)?new FluidTankInfo[]{tank.getInfo()}: new FluidTankInfo[0];
 	}
 
 	@Override
@@ -327,25 +440,27 @@ public class TileEntityBelljar extends TileEntityIEBase implements IEnergyReceiv
 	public void closeInventory()
 	{
 	}
-	//Soil and seed have to be inserted by hand, only the products can be automated
+	//Soil and seed have to be inserted by hand, only fertilizer and the products can be automated
 	@Override
 	public boolean isItemValidForSlot(int slot, ItemStack stack)
 	{
-		return false;
+		return !dummy && slot==SLOT_FERTILIZER && BelljarHandler.isFertilizer(stack);
 	}
 	@Override
 	public int[] getAccessibleSlotsFromSide(int side)
 	{
-		return !dummy && side==ForgeDirection.OPPOSITES[facing]?OUTPUT_SLOTS: new int[0];
+		if(!isInput(ForgeDirection.getOrientation(side)))
+			return new int[0];
+		return side==ForgeDirection.OPPOSITES[facing]?BACK_SLOTS: FERTILIZER_SLOTS;
 	}
 	@Override
 	public boolean canInsertItem(int slot, ItemStack stack, int side)
 	{
-		return false;
+		return isItemValidForSlot(slot, stack) && isInput(ForgeDirection.getOrientation(side));
 	}
 	@Override
 	public boolean canExtractItem(int slot, ItemStack stack, int side)
 	{
-		return !dummy && slot>SLOT_SEED && side==ForgeDirection.OPPOSITES[facing];
+		return !dummy && slot>SLOT_SEED && slot!=SLOT_FERTILIZER && side==ForgeDirection.OPPOSITES[facing];
 	}
 }

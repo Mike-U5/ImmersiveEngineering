@@ -20,6 +20,7 @@ public class BelljarHandler
 {
 	private static final List<IPlantHandler> handlers = new ArrayList<IPlantHandler>();
 	private static final List<SoilTexture> soilTextures = new ArrayList<SoilTexture>();
+	private static final List<ItemStack> fertilizers = new ArrayList<ItemStack>();
 
 	public static void registerHandler(IPlantHandler handler)
 	{
@@ -56,11 +57,30 @@ public class BelljarHandler
 		return block==null||block==Blocks.air?null: new RenderedBlock(block, soil.getItem().getMetadata(soil.getItemDamage()));
 	}
 
+	/**
+	 * Allows the item to be used to speed up the growth of plants
+	 */
+	public static void registerFertilizer(ItemStack fertilizer)
+	{
+		fertilizers.add(fertilizer);
+	}
+	public static boolean isFertilizer(ItemStack stack)
+	{
+		if(stack!=null)
+			for(ItemStack fertilizer : fertilizers)
+				if(OreDictionary.itemMatches(fertilizer, stack, false))
+					return true;
+		return false;
+	}
+
 	public interface IPlantHandler
 	{
+		/** How long the default plants take to grow with an unmodified growth step */
+		int DEFAULT_GROWTH_TIME = 160;
+
 		boolean isValid(ItemStack seed);
 		boolean isCorrectSoil(ItemStack seed, ItemStack soil);
-		/** @return the growth to add per tick, a plant is fully grown at 1 */
+		/** @return the growth to add per tick, a plant is fully grown at 1. The Garden Cloche scales this, so that {@link #DEFAULT_GROWTH_TIME} becomes the time set in the config */
 		float getGrowthStep(ItemStack seed, ItemStack soil, float growth, TileEntity tile);
 		ItemStack[] getOutput(ItemStack seed, ItemStack soil, TileEntity tile);
 		/** @return the growth value after the plant was harvested */
@@ -257,8 +277,9 @@ public class BelljarHandler
 		ItemStack sand = new ItemStack(Blocks.sand);
 		ItemStack mycelium = new ItemStack(Blocks.mycelium);
 		registerSoilTexture(dirt, Blocks.farmland, 7);
+		registerFertilizer(new ItemStack(Items.dye, 1, 15));
 
-		cropHandler.register(new ItemStack(Items.wheat_seeds), new ItemStack[]{new ItemStack(Items.wheat),new ItemStack(Items.wheat_seeds,2)}, dirt, Blocks.wheat, 7);
+		cropHandler.register(new ItemStack(Items.wheat_seeds), new ItemStack[]{new ItemStack(Items.wheat)}, dirt, Blocks.wheat, 7);
 		cropHandler.register(new ItemStack(Items.potato), new ItemStack[]{new ItemStack(Items.potato,2)}, dirt, Blocks.potatoes, 7);
 		cropHandler.register(new ItemStack(Items.carrot), new ItemStack[]{new ItemStack(Items.carrot,2)}, dirt, Blocks.carrots, 7);
 		cropHandler.register(new ItemStack(Items.nether_wart), new ItemStack[]{new ItemStack(Items.nether_wart,2)}, new ItemStack(Blocks.soul_sand), Blocks.nether_wart, 3);

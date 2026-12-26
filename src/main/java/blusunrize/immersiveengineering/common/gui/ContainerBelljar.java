@@ -11,20 +11,27 @@ import net.minecraft.inventory.ICrafting;
 import net.minecraft.inventory.Slot;
 import net.minecraft.item.ItemBlock;
 import net.minecraft.item.ItemStack;
+import net.minecraftforge.fluids.FluidRegistry;
+import net.minecraftforge.fluids.FluidStack;
 
 public class ContainerBelljar extends Container
 {
 	TileEntityBelljar tile;
 	int slotCount;
-	int lastEnergy = -1;
+	/** Client only, how much of the water taken from the tank is left */
+	public int waterPercent;
+	/** Client only, how much of the last fertilizer is left */
+	public int fertilizerPercent;
+	private int[] lastSynced = {-1,-1,-1,-1};
 	public ContainerBelljar(InventoryPlayer inventoryPlayer, TileEntityBelljar tile)
 	{
 		this.tile = tile;
-		this.addSlotToContainer(new SingleItemSlot(tile, TileEntityBelljar.SLOT_SOIL, 44,54));
-		this.addSlotToContainer(new SingleItemSlot(tile, TileEntityBelljar.SLOT_SEED, 44,34));
+		this.addSlotToContainer(new SingleItemSlot(tile, TileEntityBelljar.SLOT_SOIL, 62,54));
+		this.addSlotToContainer(new SingleItemSlot(tile, TileEntityBelljar.SLOT_SEED, 62,34));
 		for(int i=0; i<4; i++)
 			this.addSlotToContainer(new IESlot.Output(this, tile, 2+i, 116+i%2*18, 34+i/2*18));
-		slotCount = 6;
+		this.addSlotToContainer(new FertilizerSlot(tile, TileEntityBelljar.SLOT_FERTILIZER, 8,59));
+		slotCount = 7;
 
 		for(int i=0; i<3; i++)
 			for(int j=0; j<9; j++)
@@ -37,19 +44,33 @@ public class ContainerBelljar extends Container
 	public void addCraftingToCrafters(ICrafting crafter)
 	{
 		super.addCraftingToCrafters(crafter);
-		crafter.sendProgressBarUpdate(this, 0, tile.energyStorage.getEnergyStored());
+		for(int i=0; i<lastSynced.length; i++)
+			crafter.sendProgressBarUpdate(this, i, getSynced(i));
 	}
 	@Override
 	public void detectAndSendChanges()
 	{
 		super.detectAndSendChanges();
-		int energy = tile.energyStorage.getEnergyStored();
-		if(energy!=lastEnergy)
+		for(int i=0; i<lastSynced.length; i++)
 		{
-			for(Object crafter : crafters)
-				((ICrafting)crafter).sendProgressBarUpdate(this, 0, energy);
-			lastEnergy = energy;
+			int value = getSynced(i);
+			if(value!=lastSynced[i])
+			{
+				for(Object crafter : crafters)
+					((ICrafting)crafter).sendProgressBarUpdate(this, i, value);
+				lastSynced[i] = value;
+			}
 		}
+	}
+	private int getSynced(int id)
+	{
+		//Sent in steps, since it changes every tick and the config could exceed the range of a short
+		return id==0?tile.energyStorage.getEnergyStored(): id==1?tile.tank.getFluidAmount():
+			id==2?getPercent(tile.waterTime, TileEntityBelljar.getMaxWaterTime()): getPercent(tile.fertilizerTime, TileEntityBelljar.getMaxFertilizerTime());
+	}
+	private static int getPercent(int time, int max)
+	{
+		return Math.min(100, (int)Math.ceil(100d*time/max));
 	}
 	@Override
 	@SideOnly(Side.CLIENT)
@@ -57,6 +78,12 @@ public class ContainerBelljar extends Container
 	{
 		if(id==0)
 			tile.energyStorage.setEnergyStored(value);
+		else if(id==1)
+			tile.tank.setFluid(value>0?new FluidStack(FluidRegistry.WATER, value): null);
+		else if(id==2)
+			waterPercent = value;
+		else if(id==3)
+			fertilizerPercent = value;
 	}
 
 	@Override
@@ -79,6 +106,11 @@ public class ContainerBelljar extends Container
 			if(!this.mergeItemStack(stackInSlot, slotCount, slotCount+36, true))
 				return null;
 		}
+		else if(BelljarHandler.isFertilizer(stackInSlot))
+		{
+			if(!this.mergeItemStack(stackInSlot, TileEntityBelljar.SLOT_FERTILIZER, TileEntityBelljar.SLOT_FERTILIZER+1, false))
+				return null;
+		}
 		else
 		{
 			//mergeItemStack ignores the limit of the slot, so the single item is moved manually
@@ -99,6 +131,18 @@ public class ContainerBelljar extends Container
 		return slot<slotCount?stack: null;
 	}
 
+	private static class FertilizerSlot extends Slot
+	{
+		FertilizerSlot(TileEntityBelljar tile, int id, int x, int y)
+		{
+			super(tile, id, x, y);
+		}
+		@Override
+		public boolean isItemValid(ItemStack stack)
+		{
+			return BelljarHandler.isFertilizer(stack);
+		}
+	}
 	private static class SingleItemSlot extends Slot
 	{
 		SingleItemSlot(TileEntityBelljar tile, int id, int x, int y)

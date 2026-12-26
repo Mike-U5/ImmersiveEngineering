@@ -435,7 +435,7 @@ public class BlockMetalDevices2 extends BlockIEBase implements ICustomBoundingbo
 							world.notifyBlocksOfNeighborChange(half.xCoord, half.yCoord, half.zCoord, this);
 						}
 				}
-				else
+				else if(!Utils.fillFluidHandlerWithPlayerItem(world, belljar, player))
 					player.openGui(ImmersiveEngineering.instance, Lib.GUIID_Belljar, world, belljar.xCoord, belljar.yCoord, belljar.zCoord);
 			}
 			return true;

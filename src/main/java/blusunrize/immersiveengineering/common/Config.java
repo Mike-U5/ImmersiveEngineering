@@ -166,7 +166,12 @@ public class Config
 		setInt("bottlingMachine_consumption", config.get("machines", "Bottling: Consumed", 8, "The RF the Bottling Machine will consume per tick, when filling items").getInt());
 		setInt("charger_consumption", config.get("machines", "ChargingStation: Charge", 4000, "The RF per tick the Charging Station can insert into an item").getInt());
 		setInt("preheater_consumption", config.get("machines", "BlastFurnacePreheater: Charge", 32, "The RF per tick the Blast Furnace Preheater will consume to speed up the Blast Furnace").getInt());
-		setInt("belljar_consumption", config.get("machines", "Garden Cloche: Consumed", 32, "The RF per tick the Garden Cloche will consume to grow plants").getInt());
+		setInt("belljar_consumption", config.get("machines", "Garden Cloche: Energy per Tick", 3, "The RF per tick the Garden Cloche will consume to grow plants").getInt());
+		setInt("belljar_growthTime", config.get("machines", "Garden Cloche: Growth Time", 3600, "The time in ticks a regular crop takes to grow in the Garden Cloche").getInt());
+		setInt("belljar_fertilizerTime", config.get("machines", "Garden Cloche: Fertilizer Time", 600, "The time in ticks a single fertilizer speeds up the Garden Cloche").getInt());
+		setDouble("belljar_fertilizerModifier", config.get("machines", "Garden Cloche: Fertilizer Modifier", 5d, "How many times faster plants grow in the Garden Cloche while they are fertilized").getDouble());
+		setInt("belljar_fluid", config.get("machines", "Garden Cloche: Water", 250, "The amount of water in mB the Garden Cloche takes from its tank at once. Set to 0 to grow plants without water").getInt());
+		setInt("belljar_waterTime", config.get("machines", "Garden Cloche: Water Time", 6000, "The time in ticks a plant in the Garden Cloche can grow before it takes water from the tank again").getInt());
 		setDouble("mixer_energyModifier", config.get("machines", "Mixer: Energy Modifier", 1d, "A modifier to apply to the energy costs of every Mixer recipe").getDouble());
 		setDouble("mixer_timeModifier", config.get("machines", "Mixer: Time Modifier", 1d, "A modifier to apply to the time of every Mixer recipe").getDouble());
 		
