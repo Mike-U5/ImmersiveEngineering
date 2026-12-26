@@ -106,8 +106,8 @@ public class EntityChemthrowerShot extends EntityIEProjectile
 			else if(mop.entityHit!=null && getFluid().getTemperature()>500)
 			{
 				int tempDiff = getFluid().getTemperature()-300;
-				int damage = Math.abs(tempDiff)/500;
-				if(mop.entityHit.attackEntityFrom(DamageSource.lava, damage))
+				float damage = Math.abs(tempDiff)/500;
+				if(mop.entityHit.attackEntityFrom(DamageSource.lava, damage*1.5F))
 					mop.entityHit.hurtResistantTime = (int)(mop.entityHit.hurtResistantTime*.75);
 			}
 			if(mop.entityHit!=null)
