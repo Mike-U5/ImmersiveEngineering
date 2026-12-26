@@ -88,6 +88,7 @@ tile.ImmersiveEngineering.metalDevice2.capacitorCreative.name=Creative Capacitor
 tile.ImmersiveEngineering.metalDevice2.redstoneBreaker.name=Redstone Breaker
 tile.ImmersiveEngineering.metalDevice2.chargingStation.name=Charging Station
 tile.ImmersiveEngineering.metalDevice2.blastFurnacePreheater.name=Blast Furnace Preheater
+tile.ImmersiveEngineering.metalDevice2.belljar.name=Garden Cloche
 
 tile.ImmersiveEngineering.treatedWood.0.name=Treated Wood Planks
 tile.ImmersiveEngineering.treatedWood.1.name=Treated Wood Planks
@@ -778,6 +779,10 @@ ie.manual.entry.bottlingMachine.subtext=Fill 'er up!
 ie.manual.entry.bottlingMachine0=The Bottling Machine fills fluids into containers. The structure is created as shown above, the direction of the conveyors is important but can be mirrored. To form the structure, use the Engineer's Hammer on the central conveyor.
 ie.manual.entry.bottlingMachine1=Fluid is input through the central port on the lower level, items are input through the conveyors. The movement of the conveyors should make in- and output quite obvious. Energy is input through the top.<br>Generally, the Bottling Machine will be able to fill any container that has a filled version available (bucket, glass bottle). It will also accept items designated as fluid containers, like the <link;drill;§o§nMining §o§nDrill§r> or a <link;jerrycan;§o§nJerrycan§r>.
 
+ie.manual.entry.belljar.name=Garden Cloche
+ie.manual.entry.belljar.subtext=
+ie.manual.entry.belljar0=The Garden Cloche grows plants in an enclosed space, without the need for sunlight or water. It needs a seed and a fitting block of soil, as well as Flux, which has to be supplied from the top. If the power runs out, the plant will wither and has to regrow.
+ie.manual.entry.belljar1=Most crops, including <link;hemp;§o§nIndustrial §o§nHemp§r>, grow on dirt. Sugar cane and cacti need sand, nether wart needs soul sand and mushrooms need mycelium.<br>Seed and soil are never used up. Products are output into an inventory at the back of the cloche. Use an Engineer's Hammer to rotate it.
 ie.manual.entry.chargingStation.name=Charging Station
 ie.manual.entry.chargingStation.subtext=
 ie.manual.entry.chargingStation0=The Charging Station is a device that allows you to charge tools and other items. Energy can be input through the bottom or the back and items can be placed in manually or inserted automatically.<config;b;ic2Manual; The Charging Station will work for EU-powered items as well.;>

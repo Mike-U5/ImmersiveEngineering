@@ -5,6 +5,7 @@ import org.lwjgl.opengl.GL11;
 import blusunrize.immersiveengineering.client.ClientUtils;
 import blusunrize.immersiveengineering.common.IEContent;
 import blusunrize.immersiveengineering.common.blocks.metal.BlockMetalDevices2;
+import blusunrize.immersiveengineering.common.blocks.metal.TileEntityBelljar;
 import blusunrize.immersiveengineering.common.blocks.metal.TileEntityBlastFurnacePreheater;
 import blusunrize.immersiveengineering.common.blocks.metal.TileEntityBreakerSwitch;
 import blusunrize.immersiveengineering.common.blocks.metal.TileEntityChargingStation;
@@ -38,6 +39,7 @@ public class BlockRenderMetalDevices2 implements ISimpleBlockRenderingHandler
 	private static final TileEntityFluidPump pump = new TileEntityFluidPump();
 	private static final TileEntityRedstoneBreaker redBreaker = new TileEntityRedstoneBreaker();
 	private static final TileEntityEnergyMeter meter = new TileEntityEnergyMeter();
+	private static final TileEntityBelljar belljar = new TileEntityBelljar();
 	@Override
 	public void renderInventoryBlock(Block block, int metadata, int modelId, RenderBlocks renderer)
 	{
@@ -146,6 +148,22 @@ public class BlockRenderMetalDevices2 implements ISimpleBlockRenderingHandler
 				ClientUtils.handleStaticTileRenderer(charge);
 				Tessellator.instance.draw();
 			}
+			else if(metadata==BlockMetalDevices2.META_belljar)
+			{
+				GL11.glScalef(.5625f, .5625f, .5625f);
+				GL11.glTranslatef(-.5f,-1f,-.5f);
+				renderPass = 0;
+				Tessellator.instance.startDrawingQuads();
+				ClientUtils.handleStaticTileRenderer(belljar);
+				Tessellator.instance.draw();
+				renderPass = 1;
+				GL11.glEnable(GL11.GL_BLEND);
+				GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
+				Tessellator.instance.startDrawingQuads();
+				ClientUtils.handleStaticTileRenderer(belljar);
+				Tessellator.instance.draw();
+				GL11.glDisable(GL11.GL_BLEND);
+			}
 			else if(metadata==BlockMetalDevices2.META_blastFurnacePreheater)
 			{
 				GL11.glScalef(0.4375f, 0.4375f, 0.4375f);
@@ -166,7 +184,7 @@ public class BlockRenderMetalDevices2 implements ISimpleBlockRenderingHandler
 	public boolean renderWorldBlock(IBlockAccess world, int x, int y, int z, Block block, int modelId, RenderBlocks renderer)
 	{
 		int metadata = world.getBlockMetadata(x, y, z);
-		if(renderPass==0||metadata==BlockMetalDevices2.META_floodlight||metadata==BlockMetalDevices2.META_chargingStation)
+		if(renderPass==0||metadata==BlockMetalDevices2.META_floodlight||metadata==BlockMetalDevices2.META_chargingStation||metadata==BlockMetalDevices2.META_belljar)
 			if(metadata==BlockMetalDevices2.META_breakerSwitch)
 			{
 				TileEntityBreakerSwitch tile = (TileEntityBreakerSwitch)world.getTileEntity(x, y, z);
@@ -255,6 +273,15 @@ public class BlockRenderMetalDevices2 implements ISimpleBlockRenderingHandler
 				TileEntityChargingStation tile = (TileEntityChargingStation)world.getTileEntity(x, y, z);
 				ClientUtils.handleStaticTileRenderer(tile);
 				return true;
+			}
+			else if(metadata==BlockMetalDevices2.META_belljar)
+			{
+				TileEntityBelljar tile = (TileEntityBelljar)world.getTileEntity(x, y, z);
+				if(!tile.dummy)
+				{
+					ClientUtils.handleStaticTileRenderer(tile);
+					return true;
+				}
 			}
 			else if(metadata==BlockMetalDevices2.META_blastFurnacePreheater)
 			{

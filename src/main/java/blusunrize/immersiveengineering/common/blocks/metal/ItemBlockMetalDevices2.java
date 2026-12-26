@@ -52,7 +52,7 @@ public class ItemBlockMetalDevices2 extends ItemBlockIEBase
 		int playerViewQuarter = MathHelper.floor_double(player.rotationYaw * 4.0F / 360.0F + 0.5D) & 3;
 		int f = playerViewQuarter==0 ? 2:playerViewQuarter==1 ? 5:playerViewQuarter==2 ? 3: 4;
 
-		if(meta==BlockMetalDevices2.META_fluidPump || meta==BlockMetalDevices2.META_energyMeter)
+		if(meta==BlockMetalDevices2.META_fluidPump || meta==BlockMetalDevices2.META_energyMeter || meta==BlockMetalDevices2.META_belljar)
 			if(!world.isAirBlock(x, y+1, z))
 				return false;
 		if(meta==BlockMetalDevices2.META_blastFurnacePreheater)
@@ -101,6 +101,20 @@ public class ItemBlockMetalDevices2 extends ItemBlockIEBase
 		else if(tileEntity instanceof TileEntityChargingStation)
 		{
 			((TileEntityChargingStation)tileEntity).facing = f;
+		}
+		else if(tileEntity instanceof TileEntityBelljar)
+		{
+			//The back, where items are output, faces the player
+			((TileEntityBelljar)tileEntity).facing = ForgeDirection.OPPOSITES[f];
+			world.setBlock(x, y+1, z, IEContent.blockMetalDevice2, BlockMetalDevices2.META_belljar, 3);
+			TileEntity tileEntityOther = world.getTileEntity(x, y+1, z);
+			if(tileEntityOther instanceof TileEntityBelljar)
+			{
+				((TileEntityBelljar)tileEntityOther).facing = ForgeDirection.OPPOSITES[f];
+				((TileEntityBelljar)tileEntityOther).dummy = true;
+				tileEntityOther.markDirty();
+				world.markBlockForUpdate(x, y+1, z);
+			}
 		}
 		else if(tileEntity instanceof TileEntityBlastFurnacePreheater)
 		{

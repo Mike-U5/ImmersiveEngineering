@@ -18,6 +18,7 @@ import blusunrize.immersiveengineering.api.tool.ChemthrowerHandler;
 import blusunrize.immersiveengineering.api.tool.ChemthrowerHandler.ChemthrowerEffect_Extinguish;
 import blusunrize.immersiveengineering.api.tool.ChemthrowerHandler.ChemthrowerEffect_Potion;
 import blusunrize.immersiveengineering.api.tool.ExcavatorHandler;
+import blusunrize.immersiveengineering.api.tool.BelljarHandler;
 import blusunrize.immersiveengineering.api.tool.ExternalHeaterHandler;
 import blusunrize.immersiveengineering.api.tool.RailgunHandler;
 import blusunrize.immersiveengineering.common.blocks.BlockFakeLight;
@@ -40,6 +41,7 @@ import blusunrize.immersiveengineering.common.blocks.metal.BlockMetalMultiblocks
 import blusunrize.immersiveengineering.common.blocks.metal.TileEntityArcFurnace;
 import blusunrize.immersiveengineering.common.blocks.metal.TileEntityAssembler;
 import blusunrize.immersiveengineering.common.blocks.metal.TileEntityBlastFurnacePreheater;
+import blusunrize.immersiveengineering.common.blocks.metal.TileEntityBelljar;
 import blusunrize.immersiveengineering.common.blocks.metal.TileEntityBottlingMachine;
 import blusunrize.immersiveengineering.common.blocks.metal.TileEntityBreakerSwitch;
 import blusunrize.immersiveengineering.common.blocks.metal.TileEntityBucketWheel;
@@ -457,6 +459,7 @@ public class IEContent {
 		registerTile(TileEntityRedstoneBreaker.class);
 		registerTile(TileEntityChargingStation.class);
 		registerTile(TileEntityBlastFurnacePreheater.class);
+		registerTile(TileEntityBelljar.class);
 
 		registerTile(TileEntityFakeLight.class);
 
@@ -577,6 +580,8 @@ public class IEContent {
 		DieselHandler.addFermenterRecipe(Items.melon, 80, new FluidStack(fluidEthanol, 80), null);
 		DieselHandler.addFermenterRecipe(Items.apple, 80, new FluidStack(fluidEthanol, 80), null);
 		DieselHandler.addFermenterRecipe("cropPotato", 80, new FluidStack(fluidEthanol, 80), null);
+
+		BelljarHandler.cropHandler.register(new ItemStack(itemSeeds), new ItemStack[] { new ItemStack(itemMaterial, 4, 3), new ItemStack(itemSeeds, 2) }, new ItemStack(Blocks.dirt), blockCrop, 4);
 
 		DieselHandler.addRefineryRecipe(new FluidStack(fluidPlantoil, 8), new FluidStack(fluidEthanol, 8), new FluidStack(fluidBiodiesel, 16));
 

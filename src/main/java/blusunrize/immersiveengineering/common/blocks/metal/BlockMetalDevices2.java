@@ -3,6 +3,7 @@ package blusunrize.immersiveengineering.common.blocks.metal;
 import java.util.ArrayList;
 import java.util.List;
 
+import blusunrize.immersiveengineering.ImmersiveEngineering;
 import blusunrize.immersiveengineering.api.AdvancedAABB;
 import blusunrize.immersiveengineering.api.energy.ImmersiveNetHandler;
 import blusunrize.immersiveengineering.client.render.BlockRenderMetalDevices2;
@@ -60,6 +61,7 @@ public class BlockMetalDevices2 extends BlockIEBase implements ICustomBoundingbo
 	public static final int META_redstoneBreaker = 9;
 	public static final int META_chargingStation = 10;
 	public static final int META_blastFurnacePreheater = 11;
+	public static final int META_belljar = 12;
 
 	IIcon[] iconPump = new IIcon[7];
 	IIcon iconFloodlightGlass;
@@ -69,7 +71,7 @@ public class BlockMetalDevices2 extends BlockIEBase implements ICustomBoundingbo
 	public BlockMetalDevices2()
 	{
 		super("metalDevice2", Material.iron, 1, ItemBlockMetalDevices2.class,
-				"breakerSwitch","skycrateDispenser","energyMeter","electricLantern","floodlight","fluidPipe", "fluidPump", "barrel", "capacitorCreative", "redstoneBreaker","chargingStation","blastFurnacePreheater");
+				"breakerSwitch","skycrateDispenser","energyMeter","electricLantern","floodlight","fluidPipe", "fluidPump", "barrel", "capacitorCreative", "redstoneBreaker","chargingStation","blastFurnacePreheater","belljar");
 		setHardness(3.0F);
 		setResistance(15.0F);
 		this.setMetaLightOpacity(META_barrel, 255);
@@ -95,6 +97,7 @@ public class BlockMetalDevices2 extends BlockIEBase implements ICustomBoundingbo
 		list.add(new ItemStack(item, 1, 9));
 		list.add(new ItemStack(item, 1,10));
 		list.add(new ItemStack(item, 1,11));
+		list.add(new ItemStack(item, 1,12));
 
 		//		for(int i=0; i<subNames.length; i++)
 		//		{
@@ -414,6 +417,29 @@ public class BlockMetalDevices2 extends BlockIEBase implements ICustomBoundingbo
 			}
 			return true;
 		}
+		else if(te instanceof TileEntityBelljar && !player.isSneaking())
+		{
+			TileEntityBelljar belljar = ((TileEntityBelljar)te).getMaster();
+			if(!world.isRemote && belljar!=null)
+			{
+				if(Utils.isHammer(player.getCurrentEquippedItem()))
+				{
+					int f = ForgeDirection.getOrientation(belljar.facing).getRotation(ForgeDirection.UP).ordinal();
+					for(int i=0; i<2; i++)
+						if(world.getTileEntity(belljar.xCoord, belljar.yCoord+i, belljar.zCoord) instanceof TileEntityBelljar)
+						{
+							TileEntityBelljar half = (TileEntityBelljar)world.getTileEntity(belljar.xCoord, belljar.yCoord+i, belljar.zCoord);
+							half.facing = f;
+							half.markDirty();
+							world.markBlockForUpdate(half.xCoord, half.yCoord, half.zCoord);
+							world.notifyBlocksOfNeighborChange(half.xCoord, half.yCoord, half.zCoord, this);
+						}
+				}
+				else
+					player.openGui(ImmersiveEngineering.instance, Lib.GUIID_Belljar, world, belljar.xCoord, belljar.yCoord, belljar.zCoord);
+			}
+			return true;
+		}
 		else if(te instanceof TileEntityChargingStation)
 		{
 			ItemStack equipped = player.getCurrentEquippedItem();
@@ -728,6 +754,8 @@ public class BlockMetalDevices2 extends BlockIEBase implements ICustomBoundingbo
 			return new TileEntityChargingStation();
 		case META_blastFurnacePreheater:
 			return new TileEntityBlastFurnacePreheater();
+		case META_belljar:
+			return new TileEntityBelljar();
 		}
 		return null;
 	}
@@ -784,6 +812,23 @@ public class BlockMetalDevices2 extends BlockIEBase implements ICustomBoundingbo
 			for(int i=0; i<3; i++)
 				if(world.getTileEntity(x, startY+i, z) instanceof TileEntityBlastFurnacePreheater)
 					world.setBlockToAir(x, startY+i, z);
+		}
+		if(te instanceof TileEntityBelljar)
+		{
+			TileEntityBelljar belljar = (TileEntityBelljar)te;
+			int otherY = belljar.dummy?y-1: y+1;
+			if(world.getTileEntity(x, otherY, z) instanceof TileEntityBelljar && ((TileEntityBelljar)world.getTileEntity(x, otherY, z)).dummy!=belljar.dummy)
+				world.setBlockToAir(x, otherY, z);
+			if(!world.isRemote)
+				for(int i=0; i<belljar.getSizeInventory(); i++)
+					if(belljar.getStackInSlot(i)!=null)
+					{
+						EntityItem entityitem = new EntityItem(world, x+.5, y+.5, z+.5, belljar.getStackInSlot(i));
+						entityitem.motionX = world.rand.nextGaussian()*.05;
+						entityitem.motionY = world.rand.nextGaussian()*.05+.2;
+						entityitem.motionZ = world.rand.nextGaussian()*.05;
+						world.spawnEntityInWorld(entityitem);
+					}
 		}
 		if (te instanceof TileEntityChargingStation)
 		{
