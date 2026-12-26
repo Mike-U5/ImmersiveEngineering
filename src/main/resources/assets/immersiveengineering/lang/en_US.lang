@@ -56,6 +56,8 @@ tile.ImmersiveEngineering.metalMultiblock.silo.name=Item Silo
 tile.ImmersiveEngineering.metalMultiblock.assembler.name=Assembler
 tile.ImmersiveEngineering.metalMultiblock.bottlingMachine.name=Bottling Machine
 tile.ImmersiveEngineering.metalMultiblock.metalPress.name=Metal Press
+tile.ImmersiveEngineering.metalMultiblock.mixer.name=Mixer
+tile.ImmersiveEngineering.fluidConcrete.name=Liquid Concrete
 
 tile.ImmersiveEngineering.metalDecoration.fence.name=Steel Fence
 tile.ImmersiveEngineering.metalDecoration.scaffolding.name=Steel Scaffolding
@@ -147,6 +149,8 @@ fluid.creosote=Creosote Oil
 fluid.plantoil=Plant Oil
 fluid.ethanol=Ethanol
 fluid.biodiesel=Biodiesel
+fluid.concrete=Liquid Concrete
+fluid.iePotion=Potion
 
 
 # ITEMS
@@ -219,6 +223,7 @@ item.ImmersiveEngineering.fluidContainers.bottleEthanol.name=Bottle of Ethanol
 item.ImmersiveEngineering.fluidContainers.bucketEthanol.name=Bucket of Ethanol
 item.ImmersiveEngineering.fluidContainers.bottleBiodiesel.name=Bottle of Biodiesel
 item.ImmersiveEngineering.fluidContainers.bucketBiodiesel.name=Bucket of Biodiesel
+item.ImmersiveEngineering.bucketConcrete.name=Bucket of Liquid Concrete
 
 item.ImmersiveEngineering.coil.copper.name=LV Wire Coil
 item.ImmersiveEngineering.coil.electrum.name=MV Wire Coil
@@ -440,6 +445,8 @@ desc.ImmersiveEngineering.flavour.toolupgrade.railgunScope=Allows Railgun to zoo
 desc.ImmersiveEngineering.flavour.toolupgrade.railgunCapacitors=Reduces charge time and increases energy storage of the Railgun
 
 gui.ImmersiveEngineering.empty=Empty
+gui.ImmersiveEngineering.mixer.outputSingle=Output only bottom fluid
+gui.ImmersiveEngineering.mixer.outputAll=Output all fluids
 
 #CHAT
 chat.ImmersiveEngineering.warning.wrongCable=You cannot attach this wire here
@@ -778,6 +785,12 @@ ie.manual.entry.bottlingMachine.name=Bottling Machine
 ie.manual.entry.bottlingMachine.subtext=Fill 'er up!
 ie.manual.entry.bottlingMachine0=The Bottling Machine fills fluids into containers. The structure is created as shown above, the direction of the conveyors is important but can be mirrored. To form the structure, use the Engineer's Hammer on the central conveyor.
 ie.manual.entry.bottlingMachine1=Fluid is input through the central port on the lower level, items are input through the conveyors. The movement of the conveyors should make in- and output quite obvious. Energy is input through the top.<br>Generally, the Bottling Machine will be able to fill any container that has a filled version available (bucket, glass bottle). It will also accept items designated as fluid containers, like the <link;drill;§o§nMining §o§nDrill§r> or a <link;jerrycan;§o§nJerrycan§r>.
+
+ie.manual.entry.mixer.name=Mixer
+ie.manual.entry.mixer.subtext=Vats of Cookie Dough!
+ie.manual.entry.mixer0=The Mixer is a multiblock structure that dissolves solids in fluids, mixing them together. The structure is built as shown above, but can also be mirrored. It is formed by using the Engineer's Hammer on the front of the sheetmetal block in the center, between the light and heavy engineering blocks.
+ie.manual.entry.mixer1=The most common uses for this machine are the mixing of liquid <link;concrete;§o§nconcrete§r> from water, 2 parts sand, 1 part gravel and 1 part clay, or the creation of potions from water and their various ingredients.<br>Liquid concrete can be poured from a bucket and will spread, then harden after a while. Potions can be filled into glass bottles by a <link;bottlingMachine;§o§nBottling §o§nMachine§r>.
+ie.manual.entry.mixer2=Energy is input through the top of the power supply and fluids through the port at its side. Items can be input via the hatches at the back. The fluid port at the front serves as the output. A button in the interface toggles whether only the bottom fluid is output, or all of them. Fluids without a fitting ingredient are passed on.<br>Applying a redstone signal to the control panel at the front will halt the machine.
 
 ie.manual.entry.belljar.name=Garden Cloche
 ie.manual.entry.belljar.subtext=

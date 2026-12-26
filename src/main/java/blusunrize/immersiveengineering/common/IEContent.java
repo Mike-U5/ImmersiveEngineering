@@ -11,6 +11,7 @@ import blusunrize.immersiveengineering.api.crafting.BlastFurnaceRecipe;
 import blusunrize.immersiveengineering.api.crafting.BlueprintCraftingRecipe;
 import blusunrize.immersiveengineering.api.crafting.CokeOvenRecipe;
 import blusunrize.immersiveengineering.api.crafting.MetalPressRecipe;
+import blusunrize.immersiveengineering.api.crafting.MixerRecipe;
 import blusunrize.immersiveengineering.api.energy.DieselHandler;
 import blusunrize.immersiveengineering.api.energy.ThermoelectricHandler;
 import blusunrize.immersiveengineering.api.energy.WireType;
@@ -22,6 +23,7 @@ import blusunrize.immersiveengineering.api.tool.BelljarHandler;
 import blusunrize.immersiveengineering.api.tool.ExternalHeaterHandler;
 import blusunrize.immersiveengineering.api.tool.RailgunHandler;
 import blusunrize.immersiveengineering.common.blocks.BlockFakeLight;
+import blusunrize.immersiveengineering.common.blocks.BlockFluidConcrete;
 import blusunrize.immersiveengineering.common.blocks.BlockFakeLight.TileEntityFakeLight;
 import blusunrize.immersiveengineering.common.blocks.BlockIEBase;
 import blusunrize.immersiveengineering.common.blocks.BlockIEBase.BlockIESimple;
@@ -72,6 +74,7 @@ import blusunrize.immersiveengineering.common.blocks.metal.TileEntityLightningRo
 import blusunrize.immersiveengineering.common.blocks.metal.TileEntityMetalBarrel;
 import blusunrize.immersiveengineering.common.blocks.metal.TileEntityMetalPress;
 import blusunrize.immersiveengineering.common.blocks.metal.TileEntityRedstoneBreaker;
+import blusunrize.immersiveengineering.common.blocks.metal.TileEntityMixer;
 import blusunrize.immersiveengineering.common.blocks.metal.TileEntityRefinery;
 import blusunrize.immersiveengineering.common.blocks.metal.TileEntityRelayHV;
 import blusunrize.immersiveengineering.common.blocks.metal.TileEntitySampleDrill;
@@ -97,6 +100,7 @@ import blusunrize.immersiveengineering.common.blocks.multiblocks.MultiblockExcav
 import blusunrize.immersiveengineering.common.blocks.multiblocks.MultiblockFermenter;
 import blusunrize.immersiveengineering.common.blocks.multiblocks.MultiblockLightningRod;
 import blusunrize.immersiveengineering.common.blocks.multiblocks.MultiblockMetalPress;
+import blusunrize.immersiveengineering.common.blocks.multiblocks.MultiblockMixer;
 import blusunrize.immersiveengineering.common.blocks.multiblocks.MultiblockRefinery;
 import blusunrize.immersiveengineering.common.blocks.multiblocks.MultiblockSheetmetalTank;
 import blusunrize.immersiveengineering.common.blocks.multiblocks.MultiblockSilo;
@@ -118,6 +122,7 @@ import blusunrize.immersiveengineering.common.blocks.wooden.TileEntityWoodenBarr
 import blusunrize.immersiveengineering.common.blocks.wooden.TileEntityWoodenCrate;
 import blusunrize.immersiveengineering.common.blocks.wooden.TileEntityWoodenPost;
 import blusunrize.immersiveengineering.common.crafting.IEFuelHandler;
+import blusunrize.immersiveengineering.common.crafting.MixerRecipePotion;
 import blusunrize.immersiveengineering.common.entities.EntityChemthrowerShot;
 import blusunrize.immersiveengineering.common.entities.EntityRailgunShot;
 import blusunrize.immersiveengineering.common.entities.EntityRevolvershot;
@@ -144,6 +149,7 @@ import blusunrize.immersiveengineering.common.items.ItemToolUpgrade;
 import blusunrize.immersiveengineering.common.items.ItemToolbox;
 import blusunrize.immersiveengineering.common.items.ItemWireCoil;
 import blusunrize.immersiveengineering.common.util.IEAchievements;
+import blusunrize.immersiveengineering.common.util.FluidPotion;
 import blusunrize.immersiveengineering.common.util.IELogger;
 import blusunrize.immersiveengineering.common.util.IEPotions;
 import blusunrize.immersiveengineering.common.world.IEWorldGen;
@@ -228,6 +234,11 @@ public class IEContent {
 	public static boolean IEEthanol = false;
 	public static Fluid fluidBiodiesel;
 	public static boolean IEBiodiesel = false;
+	public static Fluid fluidConcrete;
+	public static boolean IEConcrete = false;
+	public static Fluid fluidPotion;
+	public static Block blockFluidConcrete;
+	public static Item itemBucketConcrete;
 
 	public static void preInit() {
 		blockLadder = new BlockIELadder("treatedLadder");
@@ -333,6 +344,17 @@ public class IEContent {
 			FluidRegistry.registerFluid(fluidBiodiesel);
 			IEBiodiesel = true;
 		}
+		fluidConcrete = FluidRegistry.getFluid("concrete");
+		if (fluidConcrete == null) {
+			fluidConcrete = new Fluid("concrete").setDensity(2400).setViscosity(4000);
+			FluidRegistry.registerFluid(fluidConcrete);
+			IEConcrete = true;
+		}
+		fluidPotion = new FluidPotion("iePotion");
+		FluidRegistry.registerFluid(fluidPotion);
+		blockFluidConcrete = new BlockFluidConcrete(fluidConcrete);
+		itemBucketConcrete = new net.minecraft.item.ItemBucket(blockFluidConcrete).setUnlocalizedName("ImmersiveEngineering.bucketConcrete").setTextureName("immersiveengineering:bucketConcrete").setContainerItem(Items.bucket).setCreativeTab(ImmersiveEngineering.creativeTab);
+		GameRegistry.registerItem(itemBucketConcrete, "bucketConcrete");
 
 		// Ore Dict
 		registerToOreDict("ore", blockOres);
@@ -373,6 +395,7 @@ public class IEContent {
 		FluidContainerRegistry.registerFluidContainer(fluidEthanol, new ItemStack(itemFluidContainers, 1, 5), new ItemStack(Items.bucket));
 		FluidContainerRegistry.registerFluidContainer(fluidBiodiesel, new ItemStack(itemFluidContainers, 1, 6), new ItemStack(Items.glass_bottle));
 		FluidContainerRegistry.registerFluidContainer(fluidBiodiesel, new ItemStack(itemFluidContainers, 1, 7), new ItemStack(Items.bucket));
+		FluidContainerRegistry.registerFluidContainer(fluidConcrete, new ItemStack(itemBucketConcrete), new ItemStack(Items.bucket));
 		// Mining
 		blockOres.setHarvestLevel("pickaxe", 1, 0);// Copper
 		blockOres.setHarvestLevel("pickaxe", 1, 1);// Bauxite
@@ -441,6 +464,7 @@ public class IEContent {
 		registerTile(TileEntityAssembler.class);
 		registerTile(TileEntityBottlingMachine.class);
 		registerTile(TileEntityMetalPress.class);
+		registerTile(TileEntityMixer.class);
 
 		registerTile(TileEntityStructuralArm.class);
 		registerTile(TileEntityConnectorStructural.class);
@@ -585,6 +609,11 @@ public class IEContent {
 
 		DieselHandler.addRefineryRecipe(new FluidStack(fluidPlantoil, 8), new FluidStack(fluidEthanol, 8), new FluidStack(fluidBiodiesel, 16));
 
+		MixerRecipe.energyModifier = Config.getDouble("mixer_energyModifier");
+		MixerRecipe.timeModifier = Config.getDouble("mixer_timeModifier");
+		MixerRecipe.addRecipe(new FluidStack(fluidConcrete, 500), new FluidStack(FluidRegistry.WATER, 500), new Object[] { new ItemStack(Blocks.sand, 2, OreDictionary.WILDCARD_VALUE), Items.clay_ball, Blocks.gravel }, 3200);
+		MixerRecipe.recipeList.add(new MixerRecipePotion());
+
 		// lava is 1300
 		ThermoelectricHandler.registerSourceInKelvin("blockIce", 273);
 		ThermoelectricHandler.registerSourceInKelvin("blockPackedIce", 200);
@@ -633,6 +662,7 @@ public class IEContent {
 		MultiblockHandler.registerMultiblock(MultiblockAssembler.instance);
 		MultiblockHandler.registerMultiblock(MultiblockBottlingMachine.instance);
 		MultiblockHandler.registerMultiblock(MultiblockMetalPress.instance);
+		MultiblockHandler.registerMultiblock(MultiblockMixer.instance);
 
 		IEAchievements.init();
 

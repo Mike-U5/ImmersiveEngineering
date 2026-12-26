@@ -51,13 +51,14 @@ public class BlockMetalMultiblocks extends BlockIEBase implements ICustomBoundin
 	public static final int META_assembler=11;
 	public static final int META_bottlingMachine=12;
 	public static final int META_metalPress=13;
+	public static final int META_mixer=14;
 	public BlockMetalMultiblocks()
 	{
 		super("metalMultiblock", Material.iron, 4, ItemBlockIEBase.class,
 				"lightningRod","dieselGenerator",
 				"industrialSqueezer","fermenter","refinery",
 				"crusher","bucketWheel","excavator","arcFurnace",
-				"tank","silo","assembler","bottlingMachine","metalPress");
+				"tank","silo","assembler","bottlingMachine","metalPress","mixer");
 		setHardness(3.0F);
 		setResistance(20.0F);
 	}
@@ -106,6 +107,7 @@ public class BlockMetalMultiblocks extends BlockIEBase implements ICustomBoundin
 		icons[META_assembler][0] = iconRegister.registerIcon("immersiveengineering:metal_multiblock_assembler");
 		icons[META_bottlingMachine][0] = iconRegister.registerIcon("immersiveengineering:metal_multiblock_bottlingMachine");
 		icons[META_metalPress][0] = iconRegister.registerIcon("immersiveengineering:metal_multiblock_metalPress");
+		icons[META_mixer][0] = iconRegister.registerIcon("immersiveengineering:metal_multiblock_mixer");
 		for(int i=0;i<4;i++)
 		{
 			icons[6][i] = iconRegister.registerIcon("immersiveengineering:storage_Steel");
@@ -351,6 +353,18 @@ public class BlockMetalMultiblocks extends BlockIEBase implements ICustomBoundin
 				return true;
 			}
 		}
+		else if(curr instanceof TileEntityMixer)
+		{
+			if(!player.isSneaking() && ((TileEntityMixer)curr).formed)
+			{
+				TileEntityMixer master = ((TileEntityMixer)curr).master();
+				if(master==null)
+					master = (TileEntityMixer)curr;
+				if(!world.isRemote)
+					player.openGui(ImmersiveEngineering.instance, Lib.GUIID_Mixer, world, master.xCoord, master.yCoord, master.zCoord);
+				return true;
+			}
+		}
 		else if(curr instanceof TileEntityMetalPress)
 		{
 			if(((TileEntityMetalPress)curr).formed)
@@ -446,6 +460,11 @@ public class BlockMetalMultiblocks extends BlockIEBase implements ICustomBoundin
 			TileEntityMetalPress tile = (TileEntityMetalPress)te;
 			return tile.pos>2?side==ForgeDirection.UP:side==ForgeDirection.DOWN;
 		}
+		else if(te instanceof TileEntityMixer)
+		{
+			int pos = ((TileEntityMixer)te).pos;
+			return pos==0||pos==TileEntityMixer.POS_FLUID_OUT||pos==TileEntityMixer.POS_FLUID_IN||pos==TileEntityMixer.POS_ENERGY||pos==12||(pos<9&&side==ForgeDirection.DOWN)||(pos==TileEntityMixer.POS_REDSTONE&&side.ordinal()==((TileEntityMixer)te).facing);
+		}
 		return super.isSideSolid(world, x, y, z, side);
 	}
 
@@ -463,6 +482,8 @@ public class BlockMetalMultiblocks extends BlockIEBase implements ICustomBoundin
 			return ((TileEntityExcavator)te).pos==3 || ((TileEntityExcavator)te).pos==5;
 		if(te instanceof TileEntityArcFurnace)
 			return ((TileEntityArcFurnace)te).pos==25;
+		if(te instanceof TileEntityMixer)
+			return ((TileEntityMixer)te).pos==TileEntityMixer.POS_REDSTONE;
 		return false;
 	}
 
@@ -486,6 +507,20 @@ public class BlockMetalMultiblocks extends BlockIEBase implements ICustomBoundin
 	{
 		this.setBlockBoundsBasedOnState(world, x, y, z);
 		TileEntity tileEntity = world.getTileEntity(x, y, z);
+		if(tileEntity instanceof TileEntityMixer)
+		{
+			List<AxisAlignedBB> boxes = ((TileEntityMixer)tileEntity).getDetailedBounds();
+			if(boxes!=null)
+			{
+				for(AxisAlignedBB box : boxes)
+				{
+					box.offset(x, y, z);
+					if(aabb.intersectsWith(box))
+						list.add(box);
+				}
+				return;
+			}
+		}
 		if(tileEntity instanceof TileEntityCrusher)
 		{
 			TileEntityCrusher tile = (TileEntityCrusher)tileEntity;
@@ -536,6 +571,12 @@ public class BlockMetalMultiblocks extends BlockIEBase implements ICustomBoundin
 	{
 		ArrayList<AxisAlignedBB> list = new ArrayList<AxisAlignedBB>();
 		TileEntity tileEntity = world.getTileEntity(x, y, z);
+		if(tileEntity instanceof TileEntityMixer)
+		{
+			List<AxisAlignedBB> boxes = ((TileEntityMixer)tileEntity).getDetailedBounds();
+			if(boxes!=null)
+				list.addAll(boxes);
+		}
 		if(tileEntity instanceof TileEntityCrusher)
 		{
 			TileEntityCrusher tile = (TileEntityCrusher)tileEntity;
@@ -646,6 +687,8 @@ public class BlockMetalMultiblocks extends BlockIEBase implements ICustomBoundin
 			return new TileEntityBottlingMachine();
 		case META_metalPress:
 			return new TileEntityMetalPress();
+		case META_mixer:
+			return new TileEntityMixer();
 		}
 		return null;
 	}

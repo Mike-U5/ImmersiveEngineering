@@ -11,6 +11,7 @@ import blusunrize.immersiveengineering.common.blocks.metal.TileEntityBucketWheel
 import blusunrize.immersiveengineering.common.blocks.metal.TileEntityConveyorSorter;
 import blusunrize.immersiveengineering.common.blocks.metal.TileEntityCrusher;
 import blusunrize.immersiveengineering.common.blocks.metal.TileEntityFermenter;
+import blusunrize.immersiveengineering.common.blocks.metal.TileEntityMixer;
 import blusunrize.immersiveengineering.common.blocks.metal.TileEntityRefinery;
 import blusunrize.immersiveengineering.common.blocks.metal.TileEntitySqueezer;
 import blusunrize.immersiveengineering.common.blocks.stone.TileEntityBlastFurnace;
@@ -24,6 +25,7 @@ import blusunrize.immersiveengineering.common.gui.ContainerBlastFurnace;
 import blusunrize.immersiveengineering.common.gui.ContainerCokeOven;
 import blusunrize.immersiveengineering.common.gui.ContainerCrate;
 import blusunrize.immersiveengineering.common.gui.ContainerFermenter;
+import blusunrize.immersiveengineering.common.gui.ContainerMixer;
 import blusunrize.immersiveengineering.common.gui.ContainerModWorkbench;
 import blusunrize.immersiveengineering.common.gui.ContainerRefinery;
 import blusunrize.immersiveengineering.common.gui.ContainerRevolver;
@@ -39,6 +41,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.world.World;
+import net.minecraftforge.fluids.FluidStack;
 
 public class CommonProxy implements IGuiHandler
 {
@@ -74,6 +77,8 @@ public class CommonProxy implements IGuiHandler
 			return new ContainerAssembler(player.inventory, (TileEntityAssembler) te);
 		if(ID==Lib.GUIID_Belljar && te instanceof TileEntityBelljar)
 			return new ContainerBelljar(player.inventory, (TileEntityBelljar) te);
+		if(ID==Lib.GUIID_Mixer && te instanceof TileEntityMixer)
+			return new ContainerMixer(player.inventory, (TileEntityMixer) te);
 		if(ID==Lib.GUIID_Toolbox && player.getCurrentEquippedItem()!=null && player.getCurrentEquippedItem().getItem() instanceof ItemToolbox)
 			return new ContainerToolbox(player.inventory, world);
 		return null;
@@ -108,6 +113,9 @@ public class CommonProxy implements IGuiHandler
 	{
 	}
 	public void spawnRedstoneFX(World world, double x, double y, double z, double mx, double my, double mz, float size, float r, float g, float b)
+	{
+	}
+	public void spawnMixerFX(World world, FluidStack fluid, double x, double y, double z)
 	{
 	}
 	public void draw3DBlockCauldron()

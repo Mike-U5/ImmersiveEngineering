@@ -13,6 +13,7 @@ import blusunrize.immersiveengineering.common.blocks.metal.TileEntityExcavator;
 import blusunrize.immersiveengineering.common.blocks.metal.TileEntityFermenter;
 import blusunrize.immersiveengineering.common.blocks.metal.TileEntityLightningRod;
 import blusunrize.immersiveengineering.common.blocks.metal.TileEntityMetalPress;
+import blusunrize.immersiveengineering.common.blocks.metal.TileEntityMixer;
 import blusunrize.immersiveengineering.common.blocks.metal.TileEntityRefinery;
 import blusunrize.immersiveengineering.common.blocks.metal.TileEntitySqueezer;
 import blusunrize.immersiveengineering.common.blocks.multiblocks.MultiblockArcFurnace;
@@ -21,6 +22,7 @@ import blusunrize.immersiveengineering.common.blocks.multiblocks.MultiblockCrush
 import blusunrize.immersiveengineering.common.blocks.multiblocks.MultiblockDieselGenerator;
 import blusunrize.immersiveengineering.common.blocks.multiblocks.MultiblockExcavatorDemo;
 import blusunrize.immersiveengineering.common.blocks.multiblocks.MultiblockMetalPress;
+import blusunrize.immersiveengineering.common.blocks.multiblocks.MultiblockMixer;
 import blusunrize.immersiveengineering.common.blocks.multiblocks.MultiblockRefinery;
 import blusunrize.immersiveengineering.common.blocks.multiblocks.MultiblockSheetmetalTank;
 import blusunrize.immersiveengineering.common.blocks.multiblocks.MultiblockSilo;
@@ -193,6 +195,13 @@ public class BlockRenderMetalMultiblocks implements ISimpleBlockRenderingHandler
 				MultiblockMetalPress.instance.renderFormedStructure();
 				GL11.glEnable(32826);
 			}
+			else if(metadata==BlockMetalMultiblocks.META_mixer)
+			{
+				GL11.glScalef(.3125f, .3125f, .3125f);
+				GL11.glRotatef(180, 0, 1, 0);
+				MultiblockMixer.instance.renderFormedStructure();
+				GL11.glEnable(32826);
+			}
 		}catch(Exception e)
 		{
 			e.printStackTrace();
@@ -292,6 +301,11 @@ public class BlockRenderMetalMultiblocks implements ISimpleBlockRenderingHandler
 			return true;
 		}
 		else if(te instanceof TileEntityMetalPress && ((TileEntityMetalPress)te).pos==4)
+		{
+			ClientUtils.handleStaticTileRenderer(te);
+			return true;
+		}
+		else if(te instanceof TileEntityMixer && ((TileEntityMixer)te).pos==TileEntityMixer.POS_MASTER)
 		{
 			ClientUtils.handleStaticTileRenderer(te);
 			return true;

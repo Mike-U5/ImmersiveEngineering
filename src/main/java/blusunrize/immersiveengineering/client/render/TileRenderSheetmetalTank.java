@@ -67,7 +67,7 @@ public class TileRenderSheetmetalTank extends TileEntitySpecialRenderer
 				float h = fs.amount/(float)tank.tank.getCapacity();
 				GL11.glDepthMask(false);
 				GL11.glTranslatef(0,0,.004f);
-				ClientUtils.drawRepeatedFluidIcon(fs.getFluid(), 0,0+(1-h)*16, 16,h*16);
+				ClientUtils.drawRepeatedFluidIcon(fs, 0,0+(1-h)*16, 16,h*16);
 				GL11.glTranslatef(0,0,-.004f);
 				GL11.glDepthMask(true);
 			}

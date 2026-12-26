@@ -4,6 +4,7 @@ import blusunrize.immersiveengineering.api.crafting.BottlingMachineRecipe;
 import blusunrize.immersiveengineering.common.Config;
 import blusunrize.immersiveengineering.common.IEContent;
 import blusunrize.immersiveengineering.common.blocks.multiblocks.MultiblockBottlingMachine;
+import blusunrize.immersiveengineering.common.util.FluidPotion;
 import blusunrize.immersiveengineering.common.util.Utils;
 import cofh.api.energy.EnergyStorage;
 import cofh.api.energy.IEnergyReceiver;
@@ -145,6 +146,14 @@ public class TileEntityBottlingMachine extends TileEntityMultiblockPart implemen
 			if(drainTank)
 				tank.drain(recipe.fluidInput.amount, true);
 			return recipe.output;
+		}
+
+		ItemStack potion = FluidPotion.fillBottle(empty, tank.getFluid());
+		if(potion!=null)
+		{
+			if(drainTank)
+				tank.drain(FluidPotion.BOTTLE_VOLUME, true);
+			return potion;
 		}
 
 		ItemStack filled = FluidContainerRegistry.fillFluidContainer(new FluidStack(tank.getFluid(),Integer.MAX_VALUE), empty);

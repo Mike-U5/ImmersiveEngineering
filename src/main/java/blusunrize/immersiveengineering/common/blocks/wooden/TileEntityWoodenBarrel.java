@@ -56,7 +56,7 @@ public class TileEntityWoodenBarrel extends TileEntityIEBase implements IFluidHa
 				TileEntity te = worldObj.getTileEntity(xCoord,yCoord+f.offsetY,zCoord);
 				if(te!=null && te instanceof IFluidHandler && ((IFluidHandler)te).canFill(f.getOpposite(), tank.getFluid().getFluid()))
 				{
-					int accepted = ((IFluidHandler)te).fill(f.getOpposite(), new FluidStack(tank.getFluid().getFluid(),out), false);
+					int accepted = ((IFluidHandler)te).fill(f.getOpposite(), new FluidStack(tank.getFluid(),out), false);
 					FluidStack drained = this.tank.drain(accepted, true);
 					((IFluidHandler)te).fill(f.getOpposite(), drained, true);
 					update = true;

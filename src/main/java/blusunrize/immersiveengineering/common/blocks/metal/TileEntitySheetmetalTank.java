@@ -78,7 +78,7 @@ public class TileEntitySheetmetalTank extends TileEntityMultiblockPart implement
 					if(te!=null && te instanceof IFluidHandler && ((IFluidHandler)te).canFill(f.getOpposite(), tank.getFluid().getFluid()))
 					{
 						updateComparatorValuesPart1();
-						int accepted = ((IFluidHandler)te).fill(f.getOpposite(), new FluidStack(tank.getFluid().getFluid(),out), false);
+						int accepted = ((IFluidHandler)te).fill(f.getOpposite(), new FluidStack(tank.getFluid(),out), false);
 						FluidStack drained = this.tank.drain(accepted, true);
 						((IFluidHandler)te).fill(f.getOpposite(), drained, true);
 						worldObj.markBlockForUpdate(xCoord, yCoord, zCoord);

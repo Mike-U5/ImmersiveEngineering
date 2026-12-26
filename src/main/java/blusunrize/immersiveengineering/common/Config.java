@@ -167,6 +167,8 @@ public class Config
 		setInt("charger_consumption", config.get("machines", "ChargingStation: Charge", 4000, "The RF per tick the Charging Station can insert into an item").getInt());
 		setInt("preheater_consumption", config.get("machines", "BlastFurnacePreheater: Charge", 32, "The RF per tick the Blast Furnace Preheater will consume to speed up the Blast Furnace").getInt());
 		setInt("belljar_consumption", config.get("machines", "Garden Cloche: Consumed", 32, "The RF per tick the Garden Cloche will consume to grow plants").getInt());
+		setDouble("mixer_energyModifier", config.get("machines", "Mixer: Energy Modifier", 1d, "A modifier to apply to the energy costs of every Mixer recipe").getDouble());
+		setDouble("mixer_timeModifier", config.get("machines", "Mixer: Time Modifier", 1d, "A modifier to apply to the time of every Mixer recipe").getDouble());
 		
 
 		setIntArray("ore_copper", config.get("oregen", "Copper", new int[]{8, 40,72, 8,100}, "Generation config for Copper Ore. Parameters: Blocks per vein, lowest possible Y, highest possible Y, veins per chunk, chance for vein to spawn (out of 100). Set vein size to 0 to disable the generation").getIntList());

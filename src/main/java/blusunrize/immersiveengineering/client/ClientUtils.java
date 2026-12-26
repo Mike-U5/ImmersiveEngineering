@@ -51,6 +51,7 @@ import net.minecraftforge.client.model.obj.TextureCoordinate;
 import net.minecraftforge.client.model.obj.Vertex;
 import net.minecraftforge.client.model.obj.WavefrontObject;
 import net.minecraftforge.fluids.Fluid;
+import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.FluidTank;
 
 public class ClientUtils
@@ -1015,6 +1016,16 @@ public class ClientUtils
 		double[] d_uv = new double[]{uv[0]/picSize,uv[1]/picSize, uv[2]/picSize,uv[3]/picSize};
 		drawTexturedRect(x,y,w,h, d_uv);
 	}
+	/**
+	 * Unlike the version without a FluidStack, this respects the colour of the fluid
+	 */
+	public static void drawRepeatedFluidIcon(FluidStack fluid, float x, float y, float w, float h)
+	{
+		int colour = fluid.getFluid().getColor(fluid);
+		GL11.glColor3f((colour>>16&255)/255f, (colour>>8&255)/255f, (colour&255)/255f);
+		drawRepeatedFluidIcon(fluid.getFluid(), x,y, w,h);
+		GL11.glColor3f(1,1,1);
+	}
 	public static void drawRepeatedFluidIcon(Fluid fluid, float x, float y, float w, float h)
 	{
 		bindTexture(TextureMap.locationBlocksTexture.toString());
@@ -1169,7 +1180,7 @@ public class ClientUtils
 			if(tank.getFluid()!=null && tank.getFluid().getFluid()!=null)
 			{
 				int fluidHeight = (int)(h*(tank.getFluid().amount/(float)tank.getCapacity()));
-				drawRepeatedFluidIcon(tank.getFluid().getFluid(), x,y+h-fluidHeight, w, fluidHeight);
+				drawRepeatedFluidIcon(tank.getFluid(), x,y+h-fluidHeight, w, fluidHeight);
 				bindTexture(originalTexture);
 			}
 			int xOff = (w-oW)/2;

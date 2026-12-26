@@ -30,6 +30,8 @@ public class NEIConfig implements IConfigureNEI
 		
 		registerDualHandler(new NEIBottlingMachineHandler());
 		
+		registerDualHandler(new NEIMixerHandler());
+		
 		registerDualHandler(new NEIMetalPressHandler());
 		
 		registerDualHandler(new NEICrusherHandler());
@@ -43,6 +45,7 @@ public class NEIConfig implements IConfigureNEI
 
 
 		API.hideItem(new ItemStack(IEContent.blockFakeLight,1,OreDictionary.WILDCARD_VALUE));
+		API.hideItem(new ItemStack(IEContent.blockFluidConcrete,1,OreDictionary.WILDCARD_VALUE));
 		API.hideItem(new ItemStack(IEContent.itemFakeIcons,1,OreDictionary.WILDCARD_VALUE));
 
 		API.registerGuiOverlay(GuiAssembler.class, "crafting", new AssemblerNEIHelper.StackPositioner());
